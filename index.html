@@ -377,7 +377,7 @@
    category     Catégorie libre : le filtre correspondant se crée tout seul
    status       "En ligne", "En cours" ou "Archivé"
    icon         manette, de, puzzle, cartes, trophee, fusee, palette, livre,
-                outil, globe, musique, panier, graphique, photo, code, coeur, lune
+                outil, globe, musique, panier, graphique, photo, code, coeur, lune, crayon
    keywords     Mots supplémentaires reconnus par la recherche
    featured     true = affiché en grand en haut de la grille, sinon false
    ===================================================================== */
@@ -410,6 +410,16 @@ const PROJECTS = [
     status: "En ligne",
     icon: "lune",
     keywords: ["loup-garou", "loup garou", "loups", "village", "voyante", "sorcière", "soirée", "multijoueur"],
+    featured: true
+  },
+  {
+    title: "Petit bac",
+    description: "Une lettre, des catégories et 1 min 30 pour tout remplir. Le groupe corrige au stylo rouge. De 2 à 20 joueurs.",
+    url: "https://petit-bac-5ycq.onrender.com/",
+    category: "Jeux",
+    status: "En ligne",
+    icon: "crayon",
+    keywords: ["baccalauréat", "lettres", "mots", "catégories", "cahier", "soirée", "multijoueur"],
     featured: true
   },
   {
@@ -454,6 +464,7 @@ const ICONS = {
   graphique: '<path d="M4 3.500v17h17M8.500 16v-4M13 16V7M17.500 16v-6.500"/>',
   photo: '<path d="M3 8a2 2 0 0 1 2-2h3l1.500-2.500h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
   code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 4.500l-3 15"/>',
+  crayon: '<path d="M4 20l1.200-5L16.500 3.700a2 2 0 0 1 2.800 0l1 1a2 2 0 0 1 0 2.800L9 18.800zM14 6.200l3.800 3.800M5.200 15L9 18.800"/>',
   lune: '<path d="M20.500 14.200A8.500 8.500 0 0 1 9.800 3.500a8.500 8.500 0 1 0 10.700 10.700z"/><path d="M17 4v4M15 6h4"/>',
   coeur: '<path d="M12 20.500S3 15 3 8.800A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 9 2.300C21 15 12 20.500 12 20.500z"/>'
 };

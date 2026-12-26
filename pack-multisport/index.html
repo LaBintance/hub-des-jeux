@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>Pack multisport à ouvrir</title>
+<title>Pack de Noël à ouvrir</title>
 <meta name="description" content="Touche le pack pour découvrir la carte cachée à l'intérieur.">
-<meta property="og:title" content="Pack multisport à ouvrir">
+<meta property="og:title" content="Pack de Noël à ouvrir">
 <meta property="og:description" content="Touche le pack pour découvrir la carte cachée à l'intérieur.">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,14 +51,14 @@ button:focus-visible{outline:4px solid #ffffff;outline-offset:-8px;border-radius
 <p id="dit" aria-live="polite"></p>
 </main>
 <button id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-<script src="scene.js"></script>
+<script src="scene.js?v=noel"></script>
 <script>{
 const $=i=>document.getElementById(i),c=$('c'),ctx=c.getContext('2d');
-const DEBUT=1.5,REPOS=1.45,FIN=16.2,calme=matchMedia('(prefers-reduced-motion:reduce)');
+const DEBUT=1.5,REPOS=1.45,FIN=17.95,calme=matchMedia('(prefers-reduced-motion:reduce)');
 let etat='charge',t0=0,vise=0,ech=1,lent=0,avant=0,boum=false;
 // --- son : le fichier démarre à l'instant 1,5 s de la scène
 let ac,gain,tampon,source,coupe=false;
-const octets=fetch('son.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+const octets=fetch('son.mp3?v=noel').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 async function chargeSon(){if(tampon||!ac)return;const o=await octets;if(o)tampon=await ac.decodeAudioData(o.slice(0)).catch(()=>null)}
 function stopSon(){try{source&&source.stop()}catch(e){}source=null}
 async function joueSon(){try{
@@ -73,12 +73,12 @@ const ATTENDU='ef0bc16077acef0029341b20a1336dc1188a3ae7ab115c07b597f6c8122885b7'
 const empreinte=async m=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m)))].map(o=>o.toString(16).padStart(2,'0')).join('');
 $('porte').onsubmit=async e=>{e.preventDefault();const nom=$('prenom').value.trim();
   if(await empreinte(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())!==ATTENDU){$('refus').textContent='Ce prénom ne correspond pas. Réessayez.';$('prenom').select();return}
-  ouvert=true;$('prenom').blur();$('porte').hidden=true;$('accueil').textContent=nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase()+', vous pouvez accéder au cadeau';
+  personnalise(nom);ouvert=true;$('prenom').blur();$('porte').hidden=true;$('accueil').textContent=nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase()+', vous pouvez accéder au cadeau';
   if(etat==='repos')$('ouvrir').hidden=false};
 $('prenom').oninput=()=>{$('refus').textContent=''};
 // --- étapes
 function repos(){etat='repos';stopSon();$('rejouer').hidden=true;$('ouvrir').hidden=!ouvert;$('dit').textContent='';motion.ph=0;t0=performance.now()}
-function fini(){etat='fini';$('rejouer').hidden=false;$('dit').textContent='Champion toutes catégories : une carte cadeau de 80 € chez adidas.'}
+function fini(){etat='fini';$('rejouer').hidden=false;$('dit').textContent='Joyeux Noël ! Voici une carte cadeau de 80 € chez adidas.'}
 $('ouvrir').onclick=()=>{if(etat!=='repos')return;const n=performance.now();
   motion.ph=REPOS+(calme.matches?0:(n-t0)/1000)-DEBUT;$('ouvrir').hidden=true;$('accueil').textContent='';boum=false;
   if(calme.matches){t0=n;fini();return}
@@ -94,7 +94,7 @@ function image(n){requestAnimationFrame(image);
   motion.tilt+=(vise-motion.tilt)*.1;
   const s=Math.max(0,(n-t0)/1000);let t;
   if(etat==='repos'){t=REPOS;if(!calme.matches)motion.ph=s}
-  else if(calme.matches){t=14;motion.tilt=0}
+  else if(calme.matches){t=15.8;motion.tilt=0}
   else{t=DEBUT+s;if(!boum&&t>T.boom){boum=true;try{navigator.vibrate&&navigator.vibrate([90,40,160])}catch(e){}}if(etat==='joue'&&t>FIN)fini()}
   draw(t)}
 ready.then(()=>{repos();requestAnimationFrame(image)});

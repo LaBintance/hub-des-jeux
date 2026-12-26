@@ -51,14 +51,14 @@ button:focus-visible{outline:4px solid #ffffff;outline-offset:-8px;border-radius
 <p id="dit" aria-live="polite"></p>
 </main>
 <button id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
-<script src="scene.js?v=noel"></script>
+<script src="scene.js?v=noel2"></script>
 <script>{
 const $=i=>document.getElementById(i),c=$('c'),ctx=c.getContext('2d');
-const DEBUT=1.5,REPOS=1.45,FIN=17.95,calme=matchMedia('(prefers-reduced-motion:reduce)');
+const DEBUT=1.5,REPOS=1.45,FIN=24.4,calme=matchMedia('(prefers-reduced-motion:reduce)');
 let etat='charge',t0=0,vise=0,ech=1,lent=0,avant=0,boum=false;
 // --- son : le fichier démarre à l'instant 1,5 s de la scène
 let ac,gain,tampon,source,coupe=false;
-const octets=fetch('son.mp3?v=noel').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+const octets=fetch('son.mp3?v=noel2').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 async function chargeSon(){if(tampon||!ac)return;const o=await octets;if(o)tampon=await ac.decodeAudioData(o.slice(0)).catch(()=>null)}
 function stopSon(){try{source&&source.stop()}catch(e){}source=null}
 async function joueSon(){try{
@@ -94,7 +94,7 @@ function image(n){requestAnimationFrame(image);
   motion.tilt+=(vise-motion.tilt)*.1;
   const s=Math.max(0,(n-t0)/1000);let t;
   if(etat==='repos'){t=REPOS;if(!calme.matches)motion.ph=s}
-  else if(calme.matches){t=15.8;motion.tilt=0}
+  else if(calme.matches){t=21.4;motion.tilt=0}
   else{t=DEBUT+s;if(!boum&&t>T.boom){boum=true;try{navigator.vibrate&&navigator.vibrate([90,40,160])}catch(e){}}if(etat==='joue'&&t>FIN)fini()}
   draw(t)}
 ready.then(()=>{repos();requestAnimationFrame(image)});

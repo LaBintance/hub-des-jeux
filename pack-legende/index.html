@@ -26,13 +26,27 @@ button:focus-visible{outline:4px solid #ffd77a;outline-offset:-8px;border-radius
 #son{position:fixed;right:12px;top:12px;width:48px;height:48px;padding:12px;border-radius:50%;background:rgba(4,10,52,.7)}
 #son svg{display:block;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #son[aria-pressed=true] .on,#son[aria-pressed=false] .off{display:none}
+#porte{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(2,4,15,.8)}
+#porte label{font-size:max(34px,9.5cqw);font-weight:900;line-height:1}
+#porte input{width:min(100%,300px);height:56px;padding:0 16px;border:3px solid #fff;border-radius:8px;background:rgba(2,4,15,.85);color:#fff;font:700 28px/1 'Saira Extra Condensed',Impact,sans-serif;text-align:center}
+#porte input:focus-visible,#porte button:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:8px}
+#porte button{width:min(100%,300px);height:56px;border-radius:8px;background:#fff;color:#0a1c66;font-size:26px;font-weight:800}
+#refus{min-height:26px;margin:0;font-size:22px}
+#accueil{position:absolute;left:0;right:0;top:3.5%;margin:0;padding:0 16px;text-align:center;font-size:max(23px,6.4cqw);font-weight:800;line-height:1.1;overflow-wrap:anywhere;pointer-events:none;text-shadow:0 2px 12px rgb(2,4,15)}
 [hidden]{display:none!important}
 #dit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <main id="scene">
 <canvas id="c" width="1080" height="1920" aria-hidden="true"></canvas>
-<button id="ouvrir" hidden aria-label="Ouvrir le pack"><span>Touche pour ouvrir</span></button>
+<button id="ouvrir" hidden aria-label="Ouvrir le pack"><span>Touchez pour ouvrir</span></button>
+<form id="porte" autocomplete="off">
+<label for="prenom">Quel est votre prénom ?</label>
+<input id="prenom" name="prenom" type="text" maxlength="40" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="refus">
+<button>Valider</button>
+<p id="refus" role="status"></p>
+</form>
+<p id="accueil" role="status"></p>
 <button id="rejouer" hidden>Rouvrir le pack</button>
 <p id="dit" aria-live="polite"></p>
 </main>
@@ -53,11 +67,20 @@ async function joueSon(){try{
   stopSon();source=ac.createBufferSource();source.buffer=tampon;source.connect(gain);
   const pos=(performance.now()-t0)/1000;if(pos<tampon.duration)source.start(0,Math.max(0,pos))}catch(e){}}
 $('son').onclick=()=>{coupe=!coupe;$('son').setAttribute('aria-pressed',coupe);if(gain)gain.gain.value=coupe?0:1};
+// --- accès : le prénom attendu est gardé sous forme d'empreinte SHA-256
+// (en minuscules, sans accents ni espaces autour).
+const ATTENDU='ef0bc16077acef0029341b20a1336dc1188a3ae7ab115c07b597f6c8122885b7';let ouvert=false;
+const empreinte=async m=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m)))].map(o=>o.toString(16).padStart(2,'0')).join('');
+$('porte').onsubmit=async e=>{e.preventDefault();const nom=$('prenom').value.trim();
+  if(await empreinte(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())!==ATTENDU){$('refus').textContent='Ce prénom ne correspond pas. Réessayez.';$('prenom').select();return}
+  ouvert=true;$('prenom').blur();$('porte').hidden=true;$('accueil').textContent=nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase()+', vous pouvez accéder au cadeau';
+  if(etat==='repos')$('ouvrir').hidden=false};
+$('prenom').oninput=()=>{$('refus').textContent=''};
 // --- étapes
-function repos(){etat='repos';stopSon();$('rejouer').hidden=true;$('ouvrir').hidden=false;$('dit').textContent='';motion.ph=0;t0=performance.now()}
+function repos(){etat='repos';stopSon();$('rejouer').hidden=true;$('ouvrir').hidden=!ouvert;$('dit').textContent='';motion.ph=0;t0=performance.now()}
 function fini(){etat='fini';$('rejouer').hidden=false;$('dit').textContent='Tu viens de packer une carte cadeau de 80 € chez adidas.'}
 $('ouvrir').onclick=()=>{if(etat!=='repos')return;const n=performance.now();
-  motion.ph=REPOS+(calme.matches?0:(n-t0)/1000)-DEBUT;$('ouvrir').hidden=true;boum=false;
+  motion.ph=REPOS+(calme.matches?0:(n-t0)/1000)-DEBUT;$('ouvrir').hidden=true;$('accueil').textContent='';boum=false;
   if(calme.matches){t0=n;fini();return}
   etat='joue';t0=n;joueSon()};
 $('rejouer').onclick=()=>{repos();$('ouvrir').focus({preventScroll:true})};

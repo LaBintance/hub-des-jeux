@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Pack multisport à ouvrir</title>
+<meta name="description" content="Touche le pack pour découvrir la carte cachée à l'intérieur.">
+<meta property="og:title" content="Pack multisport à ouvrir">
+<meta property="og:description" content="Touche le pack pour découvrir la carte cachée à l'intérieur.">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:'Saira Extra Condensed';font-weight:600;src:url(saira-600.woff2)}
+@font-face{font-family:'Saira Extra Condensed';font-weight:700;src:url(saira-700.woff2)}
+@font-face{font-family:'Saira Extra Condensed';font-weight:800;src:url(saira-800.woff2)}
+@font-face{font-family:'Saira Extra Condensed';font-weight:900;src:url(saira-900.woff2)}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#08090b;color:#fff;font:700 24px/1.1 'Saira Extra Condensed',Impact,sans-serif}
+#scene{position:fixed;inset:0;margin:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;container-type:inline-size}
+#c{display:block;width:100%;height:100%;-webkit-mask:linear-gradient(transparent,#000 13%,#000 94%,transparent);mask:linear-gradient(transparent,#000 13%,#000 94%,transparent)}
+@media(min-aspect-ratio:9/16){#c{-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffffff;outline-offset:-8px;border-radius:14px}
+#ouvrir{position:absolute;inset:0;width:100%;padding:0;user-select:none;-webkit-user-select:none}
+#ouvrir span{position:absolute;left:0;right:0;top:85%;font-weight:800;font-size:max(24px,7cqw);text-shadow:0 2px 14px #08090b;animation:appel 1.5s ease-in-out infinite}
+@keyframes appel{50%{transform:scale(1.07)}}
+#rejouer{position:absolute;left:50%;top:90.6%;transform:translateX(-50%);min-height:44px;padding:4px 26px 6px;font-size:max(20px,5cqw);font-weight:800;white-space:nowrap;background:#fff;color:#0c0d10;border-radius:8px}
+#son{position:fixed;right:12px;top:12px;width:48px;height:48px;padding:12px;border-radius:50%;background:rgba(40,43,50,.8)}
+#son svg{display:block;width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#son[aria-pressed=true] .on,#son[aria-pressed=false] .off{display:none}
+#porte{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:rgba(8,9,11,.8)}
+#porte label{font-size:max(34px,9.5cqw);font-weight:900;line-height:1}
+#porte input{width:min(100%,300px);height:56px;padding:0 16px;border:3px solid #fff;border-radius:8px;background:rgba(8,9,11,.85);color:#fff;font:700 28px/1 'Saira Extra Condensed',Impact,sans-serif;text-align:center}
+#porte input:focus-visible,#porte button:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:8px}
+#porte button{width:min(100%,300px);height:56px;border-radius:8px;background:#fff;color:#0c0d10;font-size:26px;font-weight:800}
+#refus{min-height:26px;margin:0;font-size:22px}
+#accueil{position:absolute;left:0;right:0;top:3.5%;margin:0;padding:0 16px;text-align:center;font-size:max(23px,6.4cqw);font-weight:800;line-height:1.1;overflow-wrap:anywhere;pointer-events:none;text-shadow:0 2px 12px rgb(8,9,11)}
+[hidden]{display:none!important}
+#dit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="scene">
+<canvas id="c" width="1080" height="1920" aria-hidden="true"></canvas>
+<button id="ouvrir" hidden aria-label="Ouvrir le pack"><span>Touchez pour ouvrir</span></button>
+<form id="porte" autocomplete="off">
+<label for="prenom">Quel est votre prénom ?</label>
+<input id="prenom" name="prenom" type="text" maxlength="40" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required aria-describedby="refus">
+<button>Valider</button>
+<p id="refus" role="status"></p>
+</form>
+<p id="accueil" role="status"></p>
+<button id="rejouer" hidden>Rouvrir le pack</button>
+<p id="dit" aria-live="polite"></p>
+</main>
+<button id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<script src="scene.js"></script>
+<script>{
+const $=i=>document.getElementById(i),c=$('c'),ctx=c.getContext('2d');
+const DEBUT=1.5,REPOS=1.45,FIN=16.2,calme=matchMedia('(prefers-reduced-motion:reduce)');
+let etat='charge',t0=0,vise=0,ech=1,lent=0,avant=0,boum=false;
+// --- son : le fichier démarre à l'instant 1,5 s de la scène
+let ac,gain,tampon,source,coupe=false;
+const octets=fetch('son.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+async function chargeSon(){if(tampon||!ac)return;const o=await octets;if(o)tampon=await ac.decodeAudioData(o.slice(0)).catch(()=>null)}
+function stopSon(){try{source&&source.stop()}catch(e){}source=null}
+async function joueSon(){try{
+  if(!ac){ac=new(window.AudioContext||webkitAudioContext)();gain=ac.createGain();gain.connect(ac.destination);gain.gain.value=coupe?0:1}
+  const pret=ac.resume();await chargeSon();await pret;if(etat!=='joue'||!tampon)return;
+  stopSon();source=ac.createBufferSource();source.buffer=tampon;source.connect(gain);
+  const pos=(performance.now()-t0)/1000;if(pos<tampon.duration)source.start(0,Math.max(0,pos))}catch(e){}}
+$('son').onclick=()=>{coupe=!coupe;$('son').setAttribute('aria-pressed',coupe);if(gain)gain.gain.value=coupe?0:1};
+// --- accès : le prénom attendu est gardé sous forme d'empreinte SHA-256
+// (en minuscules, sans accents ni espaces autour).
+const ATTENDU='ef0bc16077acef0029341b20a1336dc1188a3ae7ab115c07b597f6c8122885b7';let ouvert=false;
+const empreinte=async m=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m)))].map(o=>o.toString(16).padStart(2,'0')).join('');
+$('porte').onsubmit=async e=>{e.preventDefault();const nom=$('prenom').value.trim();
+  if(await empreinte(nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())!==ATTENDU){$('refus').textContent='Ce prénom ne correspond pas. Réessayez.';$('prenom').select();return}
+  ouvert=true;$('prenom').blur();$('porte').hidden=true;$('accueil').textContent=nom.charAt(0).toUpperCase()+nom.slice(1).toLowerCase()+', vous pouvez accéder au cadeau';
+  if(etat==='repos')$('ouvrir').hidden=false};
+$('prenom').oninput=()=>{$('refus').textContent=''};
+// --- étapes
+function repos(){etat='repos';stopSon();$('rejouer').hidden=true;$('ouvrir').hidden=!ouvert;$('dit').textContent='';motion.ph=0;t0=performance.now()}
+function fini(){etat='fini';$('rejouer').hidden=false;$('dit').textContent='Champion toutes catégories : une carte cadeau de 80 € chez adidas.'}
+$('ouvrir').onclick=()=>{if(etat!=='repos')return;const n=performance.now();
+  motion.ph=REPOS+(calme.matches?0:(n-t0)/1000)-DEBUT;$('ouvrir').hidden=true;$('accueil').textContent='';boum=false;
+  if(calme.matches){t0=n;fini();return}
+  etat='joue';t0=n;joueSon()};
+$('rejouer').onclick=()=>{repos();$('ouvrir').focus({preventScroll:true})};
+addEventListener('pointermove',e=>{vise=Math.max(-1,Math.min(1,(e.clientX/innerWidth-.5)*2))*.32});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')vise=0});
+document.documentElement.addEventListener('pointerleave',()=>vise=0);
+// --- boucle
+function image(n){requestAnimationFrame(image);
+  const dt=n-avant;avant=n;
+  if(ech>.5&&dt<250){lent=dt>27?lent+1:Math.max(0,lent-.5);if(lent>14){ech=ech===1?.7:.5;c.width=1080*ech;c.height=1920*ech;ctx.setTransform(ech,0,0,ech,0,0);lent=0}}
+  motion.tilt+=(vise-motion.tilt)*.1;
+  const s=Math.max(0,(n-t0)/1000);let t;
+  if(etat==='repos'){t=REPOS;if(!calme.matches)motion.ph=s}
+  else if(calme.matches){t=14;motion.tilt=0}
+  else{t=DEBUT+s;if(!boum&&t>T.boom){boum=true;try{navigator.vibrate&&navigator.vibrate([90,40,160])}catch(e){}}if(etat==='joue'&&t>FIN)fini()}
+  draw(t)}
+ready.then(()=>{repos();requestAnimationFrame(image)});
+}</script>
+</body></html>
